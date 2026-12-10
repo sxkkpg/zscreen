@@ -2,6 +2,7 @@ import SwiftUI
 import AVFoundation
 import PhotosUI
 import Vision
+import EasyConnKit
 
 // MARK: - Camera
 
