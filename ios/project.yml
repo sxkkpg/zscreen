@@ -1,0 +1,83 @@
+# XcodeGen spec: `xcodegen generate` makes MotoLink.xcodeproj (CI does this for you).
+name: MotoLink
+options:
+  bundleIdPrefix: com.motolink
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  EasyConnKit:
+    path: Packages/EasyConnKit
+settings:
+  base:
+    MARKETING_VERSION: "1.3.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+targets:
+  MotoLink:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+      - MotoLink
+      - Shared
+    dependencies:
+      - package: EasyConnKit
+      - target: MotoLinkBroadcast
+        embed: true
+    entitlements:
+      path: MotoLink/MotoLink.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.motolink.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.motolink.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: MotoLink/Info.plist
+      properties:
+        CFBundleDisplayName: ZScreen
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSupportsIndirectInputEvents: true
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: ใช้กล้องสแกน QR บนจอรถเพื่อเอาชื่อและรหัส Wi-Fi ของรถ
+        NSLocationWhenInUseUsageDescription: ใช้ GPS แสดงความเร็ว ทิศ และระยะทริปบนจอรถ และให้ส่งภาพต่อได้ตอนล็อกจอ
+        NSLocationAlwaysAndWhenInUseUsageDescription: ให้หน้าปัดบนจอรถอัปเดตต่อได้ตอนล็อกจอ iPhone
+        UIBackgroundModes: [location]
+        NSLocalNetworkUsageDescription: ใช้เชื่อมต่อกับจอรถผ่าน Wi-Fi ของรถ (พอร์ต 10920-10930)
+        NSBonjourServices: [_EasyConn._tcp]
+  MotoLinkBroadcast:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Broadcast
+      - Shared
+    dependencies:
+      - package: EasyConnKit
+      - sdk: ReplayKit.framework
+    entitlements:
+      path: Broadcast/MotoLinkBroadcast.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.motolink.app]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.motolink.app.broadcast
+        PRODUCT_NAME: MotoLinkBroadcast
+    info:
+      path: Broadcast/Info.plist
+      properties:
+        CFBundleDisplayName: ZScreen
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocalNetworkUsageDescription: ใช้ส่งภาพหน้าจอไปที่จอรถผ่าน Wi-Fi ของรถ
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
