@@ -1,6 +1,6 @@
 # ZScreen
 
-ZScreen (ชื่อเดิม MotoLink, MotoScreen) เป็นแอป iPhone สำหรับส่งหน้าปัดและหน้าจอขึ้นจอ TFT ของมอเตอร์ไซค์ที่ใช้ระบบ EasyConn / Carbit
+ZScreen เป็นแอป iPhone สำหรับส่งหน้าปัดและหน้าจอขึ้นจอ TFT ของมอเตอร์ไซค์ที่ใช้ระบบ EasyConn / Carbit
 (จอที่ขึ้น QR ให้สแกนตอนจะเชื่อมมือถือ) ทำมาเพื่อ Zontes 125X และ 150X เป็นหลัก
 
 ไม่ใช่แอปทางการ ไม่ได้อยู่บน App Store ต้องลงเองด้วย Sideloadly
