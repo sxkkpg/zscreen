@@ -104,7 +104,13 @@ final class AppModel: ObservableObject {
         let img = s.hasBackgroundImage ? BackgroundImageStore.load() : nil
         backgroundImage = img
         dashboard = DashboardSource(style: DashStyle(settings: s, image: img))
-        if let raw = UserDefaults.standard.string(forKey: "qrRaw") { qr = QrData.parse(raw) }
+        // Pairing code lives in the Keychain; move it over from older versions that kept it in UserDefaults.
+        if let legacy = UserDefaults.standard.string(forKey: "qrRaw") {
+            if SecureStore.set(legacy, for: "qrRaw") { UserDefaults.standard.removeObject(forKey: "qrRaw") }
+        }
+        if let raw = SecureStore.string("qrRaw") ?? UserDefaults.standard.string(forKey: "qrRaw") {
+            qr = QrData.parse(raw)
+        }
 
         location.onUpdate = { [weak self] snap in
             Task { @MainActor in
@@ -271,7 +277,11 @@ final class AppModel: ObservableObject {
             return
         }
         qr = parsed
-        UserDefaults.standard.set(raw, forKey: "qrRaw")
+        if SecureStore.set(raw, for: "qrRaw") {
+            UserDefaults.standard.removeObject(forKey: "qrRaw")
+        } else {
+            UserDefaults.standard.set(raw, forKey: "qrRaw")   // fallback so pairing still survives a relaunch
+        }
         showToast(t(.qrSaved))
         log("QR saved: Wi-Fi \(parsed.ssid), modelId \(parsed.modelId ?? "-")")
         if parsed.supportsP2p && !parsed.supportsAp { log(t(.wifiDirectWarn)) }
