@@ -25,7 +25,7 @@ jobs:
 
   build:
     name: Unsigned IPA
-    runs-on: macos-15
+    runs-on: macos-15-intel
     permissions:
       contents: write
     steps:
